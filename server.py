@@ -37,7 +37,11 @@ def dns_response(data, answer_ip):
     header = struct.pack(">HHHHHH", tid, 0x8180, 1, 1 if qtype == 1 else 0, 0, 0)
     if qtype != 1:
         return header + question, qname, qtype
-    answer = struct.pack(">HHHIH", 0xC00C, 1, 1, 60, 4) + socket.inet_aton(answer_ip)
+    ip = answer_ip
+    if qname in ("conntest.nintendowifi.net",):
+        try: ip = socket.gethostbyname(qname)  # let the connection test pass
+        except Exception: pass
+    answer = struct.pack(">HHHIH", 0xC00C, 1, 1, 60, 4) + socket.inet_aton(ip)
     return header + question + answer, qname, qtype
 
 def run_dns(bind, port, answer_ip, log):
