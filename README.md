@@ -86,3 +86,7 @@ photo once the upload endpoint is captured. Note this lands as a
   Nintendo-signed client certificate/key is accepted. This project does
   not ship Nintendo keys; users must supply their own dump, or patch
   certificate verification on a homebrewed console.
+
+## Contact
+
+Setup problems or questions: admin@ilovemonster.nl
