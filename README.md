@@ -87,9 +87,24 @@ photo once the upload endpoint is captured. Note this lands as a
   exact Kaeru recipe, backdated validity for a 2016 console clock, v1
   cert without extensions, and a full chain including the Nintendo CA
   root. DSi Camera apparently uses a stricter/different SSL stack than
-  DS games. Next step: dump the Camera title from a homebrewed DSi and
-  inspect its root CA / patch verification. This project does not ship
-  Nintendo keys.
+  DS games. This project does not ship Nintendo keys.
+- Camera title dumped from our own homebrewed DSi and inspected
+  (2026-12-30): it uses the Ubiquitous SSL stack (OpenSSL-derived) with
+  a built-in root store of 12 roots: Baltimore CyberTrust, GlobalSign
+  Root CA, GTE CyberTrust Global Root, GTE CyberTrust Root, GlobalSign
+  Root CA - R2, Nintendo CA (NOA), Thawte Premium Server CA, Thawte
+  Server CA, VeriSign Class 3 G2, VeriSign Class 3 G3, VeriSign
+  Class 3, and RSA Secure Server CA. So the trust store is mostly old
+  public roots, not only Nintendo's CA.
+- The app first fetches `https://fb.t.app.nintendowifi.net/fb_files/key.bin`
+  and `.../fb_files/cert.bin`, then talks to the old Facebook REST API
+  (`facebook.auth.createToken`, `facebook.auth.Login`,
+  `facebook.photos.upload`, etc.) with `ssl_api`/`use_ssl` parameters.
+- Next step for a stock DSi: present a certificate chain that ends at
+  one of the trusted public roots (for example a chain cross-signed by
+  GlobalSign Root CA - R2) and test whether hostname verification is
+  enforced. If it is not, a publicly issued certificate for any domain
+  we control could satisfy the DSi with only a DNS change.
 
 ## Contact
 
