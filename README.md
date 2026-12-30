@@ -81,11 +81,15 @@ photo once the upload endpoint is captured. Note this lands as a
   old ciphers, no SNI.
 - The DSi validates the certificate chain and rejects self-signed certs
   (`certificate_unknown` alert, error 369014 on screen).
-- Known route: the nds-constrain't flaw (KaeruTeam) - the DS SSL library
-  does not check basicConstraints, so a certificate signed with a
-  Nintendo-signed client certificate/key is accepted. This project does
-  not ship Nintendo keys; users must supply their own dump, or patch
-  certificate verification on a homebrewed console.
+- The nds-constrain't flaw (KaeruTeam) does NOT work here: certificates
+  signed with a Wii NWC Prod 1 or Wii IOP client certificate from our own
+  vWii dump were still rejected with `certificate_unknown`, including the
+  exact Kaeru recipe, backdated validity for a 2016 console clock, v1
+  cert without extensions, and a full chain including the Nintendo CA
+  root. DSi Camera apparently uses a stricter/different SSL stack than
+  DS games. Next step: dump the Camera title from a homebrewed DSi and
+  inspect its root CA / patch verification. This project does not ship
+  Nintendo keys.
 
 ## Contact
 
