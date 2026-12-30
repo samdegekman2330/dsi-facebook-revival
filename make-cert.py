@@ -31,13 +31,11 @@ policy=policy_any
 copy_extensions=none
 [policy_any]
 commonName=supplied
-[ext]
-basicConstraints=CA:FALSE
 """
     open(td+"/ca.cnf","w").write(cfg)
     run("openssl","ca","-batch","-config",td+"/ca.cnf","-in","certs/server.csr",
         "-out","certs/server.crt","-startdate","20090101000000Z",
-        "-enddate","20350101000000Z","-extfile",td+"/ca.cnf","-extensions","ext")
+        "-enddate","20350101000000Z")
 with open("certs/server.chain.crt","wb") as out:
     out.write(open("certs/server.crt","rb").read())
     out.write(open(ca,"rb").read())
