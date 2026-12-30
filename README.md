@@ -54,3 +54,14 @@ token, put that token in the config, and uploads are forwarded to your Page.
 Never type your real Facebook password into the DSi.
 
 Unofficial project, not affiliated with Nintendo or Meta.
+
+## Experiment: WhatsApp Status -> Facebook Story
+
+WhatsApp can automatically share Status updates to Facebook Stories
+(Accounts Center / Status privacy -> Always share to Facebook Story).
+A whatsmeow linked device can post a Status (experimental upstream).
+Open question: does a Status posted from a linked device trigger the
+auto-share, or only Status created in the phone app, like Instagram
+API posts not cross-posting to Facebook? To be tested with a real DSi
+photo once the upload endpoint is captured. Note this lands as a
+24-hour Story, not a permanent profile post/album.
