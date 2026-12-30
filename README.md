@@ -73,3 +73,16 @@ auto-share, or only Status created in the phone app, like Instagram
 API posts not cross-posting to Facebook? To be tested with a real DSi
 photo once the upload endpoint is captured. Note this lands as a
 24-hour Story, not a permanent profile post/album.
+
+## Protocol findings (2026-12-30, real DSi)
+
+- Connection test: `conntest.nintendowifi.net` (still answered by Nintendo).
+- Facebook upload host: `fb.t.app.nintendowifi.net`, HTTPS, TLS 1.0,
+  old ciphers, no SNI.
+- The DSi validates the certificate chain and rejects self-signed certs
+  (`certificate_unknown` alert, error 369014 on screen).
+- Known route: the nds-constrain't flaw (KaeruTeam) - the DS SSL library
+  does not check basicConstraints, so a certificate signed with a
+  Nintendo-signed client certificate/key is accepted. This project does
+  not ship Nintendo keys; users must supply their own dump, or patch
+  certificate verification on a homebrewed console.
