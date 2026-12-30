@@ -58,3 +58,14 @@ does not protect that profile. Use at your own risk.
 - DSi cannot join wifi: use 2.4 GHz WPA2, not WPA3-only.
 - No photo in `captures/`: check the server terminal for log lines and
   open an issue with them (passwords are redacted automatically).
+
+## Certificate (self-hosting)
+
+The DSi rejects self-signed certificates. Use your own Wii dump:
+extract the client certificate/key (`nwc.crt`, `nwc.key`) from your own
+Wii NAND backup, then run:
+
+    python3 make-cert.py nwc.crt nwc.key
+
+No Wii? Use the public server instead: only set the DSi DNS to the
+public server address, no certificate needed on your side.
