@@ -55,6 +55,14 @@ Never type your real Facebook password into the DSi.
 
 Unofficial project, not affiliated with Nintendo or Meta.
 
+## Backends
+
+The server hands each captured photo to a backend you choose:
+local gallery (default), a webhook, a Facebook Page token, a WhatsApp
+Status linked device, or any command via `--on-photo /path/to/script`.
+The command receives the photo path as its first argument, so users can
+plug in their own posting tool without this project handling passwords.
+
 ## Experiment: WhatsApp Status -> Facebook Story
 
 WhatsApp can automatically share Status updates to Facebook Stories

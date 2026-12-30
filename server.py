@@ -5,7 +5,7 @@ Phase 1: DNS logger. Point a DSi at this host as its DNS server, press the
 Facebook button in DSi Camera, and see which hostnames it asks for.
 Credentials in HTTP bodies are redacted before logging/saving metadata.
 """
-import argparse, hashlib, json, os, socket, struct, threading, time
+import argparse, hashlib, json, os, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -55,7 +55,7 @@ def run_dns(bind, port, answer_ip, log):
         with open(log, "a") as f: f.write(json.dumps(line) + "\n")
         sock.sendto(resp, addr)
 
-def make_handler(capture_dir):
+def make_handler(capture_dir, on_photo=None):
     class Handler(BaseHTTPRequestHandler):
         def _handle(self):
             length = int(self.headers.get("Content-Length") or 0)
@@ -63,9 +63,14 @@ def make_handler(capture_dir):
             os.makedirs(capture_dir, exist_ok=True)
             stamp = time.strftime("%Y%m%d-%H%M%S")
             digest = hashlib.sha256(body).hexdigest()[:12]
+            saved = None
             if body:
-                with open(os.path.join(capture_dir, f"{stamp}-{digest}.bin"), "wb") as f:
+                saved = os.path.join(capture_dir, f"{stamp}-{digest}.bin")
+                with open(saved, "wb") as f:
                     f.write(body)
+                if on_photo:
+                    # User-supplied backend command; photo path is argv[1].
+                    subprocess.Popen([on_photo, saved])
             meta = {"time": time.time(), "from": self.client_address[0],
                     "method": self.command, "path": redact(self.path),
                     "headers": {k: ("[redacted]" if any(s in k.lower() for s in SENSITIVE) else v)
@@ -91,10 +96,11 @@ if __name__ == "__main__":
     ap.add_argument("--log", default="dns.log")
     ap.add_argument("--capture-dir", default="captures")
     ap.add_argument("--dns-only", action="store_true")
+    ap.add_argument("--on-photo", help="command run with captured photo path as argument")
     a = ap.parse_args()
     threading.Thread(target=run_dns, args=(a.bind, a.dns_port, a.answer_ip, a.log), daemon=True).start()
     if a.dns_only:
         threading.Event().wait()
     else:
         print(f"HTTP capture on {a.bind}:{a.http_port}", flush=True)
-        ThreadingHTTPServer((a.bind, a.http_port), make_handler(a.capture_dir)).serve_forever()
+        ThreadingHTTPServer((a.bind, a.http_port), make_handler(a.capture_dir, a.on_photo)).serve_forever()
