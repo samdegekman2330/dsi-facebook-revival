@@ -40,4 +40,17 @@ Facebook icon, and watch the log.
 4. Optional: post to a Facebook Page via the Graph API with a Page token
    (personal-profile posting via API was removed by Meta in 2018).
 
+## About the email/password screen
+
+The DSi asks for an email address and password. That old Facebook Connect
+login no longer exists, and Meta offers no email/password API: only OAuth
+in a browser, and photo posting only to Pages with a token.
+
+So this server accepts the login locally instead. Run the server, point
+the DSi DNS at it, type any email/password on the DSi (or a local account
+from the config), and the photo is saved locally / sent to your webhook.
+If you want it on real Facebook, do the one-time OAuth flow for a Page
+token, put that token in the config, and uploads are forwarded to your Page.
+Never type your real Facebook password into the DSi.
+
 Unofficial project, not affiliated with Nintendo or Meta.
