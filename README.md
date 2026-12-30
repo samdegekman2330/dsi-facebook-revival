@@ -100,11 +100,30 @@ photo once the upload endpoint is captured. Note this lands as a
   and `.../fb_files/cert.bin`, then talks to the old Facebook REST API
   (`facebook.auth.createToken`, `facebook.auth.Login`,
   `facebook.photos.upload`, etc.) with `ssl_api`/`use_ssl` parameters.
-- Next step for a stock DSi: present a certificate chain that ends at
-  one of the trusted public roots (for example a chain cross-signed by
-  GlobalSign Root CA - R2) and test whether hostname verification is
-  enforced. If it is not, a publicly issued certificate for any domain
-  we control could satisfy the DSi with only a DNS change.
+- Deeper audit of the verification code in our own dump
+  (2026-12-30) corrected the hopeful reading above. The hostname
+  check exists, but it only looks at the certificate's Common Name:
+  a leaf certificate with no CN at all passes that check, while a
+  CN that does not match is rejected. Subject Alternative Names are
+  not consulted.
+- That does not rescue the public-certificate route. Signature
+  verification in the app only accepts RSA signatures made with
+  MD2, MD5, or SHA1. Modern publicly issued chains use SHA-256 or
+  stronger, so they fail verification in the DSi even when the
+  chain ends at a trusted root and the leaf has no CN.
+- Other checks are loose: the leaf's basicConstraints and the
+  keyUsage / extended-key-usage extensions are not enforced, and
+  an intermediate without basicConstraints passes that check. The
+  expiry check appears to be behind a flag that may not be set,
+  but that is unproven on real hardware and should not be relied
+  on.
+- Conclusion so far: no stock-DSi bypass has been found. A working
+  stock setup would need a legitimate pre-2016 MD2/MD5/SHA1 chain
+  (leaf plus intermediates, ending at one of the 12 built-in roots)
+  together with the leaf's private key, which public CAs no longer
+  issue. The realistic fallback is a homebrew patch on the console
+  itself; that is being investigated separately and is not required
+  for the server in this repo.
 
 ## Contact
 
