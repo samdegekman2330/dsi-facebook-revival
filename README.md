@@ -156,3 +156,7 @@ this repo ships none of their binaries.
 License: MIT for our own code and documentation (see
 [LICENSE](LICENSE)). Nintendo DSi, Facebook, Instagram and WhatsApp
 are trademarks of their owners.
+
+## Contact
+
+admin@ilovemonster.nl
