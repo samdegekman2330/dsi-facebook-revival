@@ -1,6 +1,7 @@
 import struct, sys
 sys.path.insert(0, ".")
-from server import dns_response, mock_response, redact
+import hashlib, os, tempfile
+from server import check_login, dns_response, maybe_inbox, mock_response, redact
 
 def query(name):
     q = b"".join(bytes([len(p)]) + p.encode() for p in name.split(".")) + b"\x00"
@@ -38,3 +39,17 @@ def test_mock_nas_auth():
 def test_mock_unknown_is_generic_ok():
     ctype, payload, label = mock_response("/whatever", b"method=facebook.users.getInfo")
     assert b"<ok>1</ok>" in payload
+
+def test_login_filter_and_inbox():
+    digest = hashlib.sha256(b"dummy-pass").hexdigest()
+    body = b"method=facebook%2Eauth%2ELogin&email=Dummy@Example.invalid&password=dummy-pass"
+    assert check_login(body, "dummy@example.invalid", digest)
+    assert not check_login(body.replace(b"dummy-pass", b"wrong"),
+                           "dummy@example.invalid", digest)
+    # approved window from the good login above is still open
+    assert check_login(body, "dummy@example.invalid", digest)
+    jpeg = b"\xff\xd8\xff\xe0" + b"x" * 32 + b"\xff\xd9"
+    with tempfile.TemporaryDirectory() as td:
+        path = maybe_inbox(b"multipart " + jpeg + b" end", td)
+        assert path and open(path, "rb").read() == jpeg
+        assert os.path.exists(path[:-4] + ".approved.json")

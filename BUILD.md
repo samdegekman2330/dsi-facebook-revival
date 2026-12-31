@@ -57,7 +57,7 @@ Software op je computer:
 
 - Python 3.10 of nieuwer
 - `ndspy` (alleen voor decompressie-verificatie in het patch-script)
-- Een C-compiler (`gcc` of `clang`) voor `blz_opt.c`
+- Een C-compiler (`gcc` of `clang`) voor `scripts/blz_opt.c`
 - `sha256sum` (Linux), `shasum -a 256` (macOS) of `Get-FileHash`
   (PowerShell)
 - Homebrew op de DSi om te dumpen en te starten: Memory Pit (hoofdroute,
@@ -260,7 +260,7 @@ Verwacht: `ndspy ok`. Fouten:
   mislukt. Controleer beide.
 - Geen compiler → installeer gcc/clang via je pakketbeheerder
   (Linux: `build-essential`; macOS: Xcode Command Line Tools).
-  `blz_opt.c` is één C-bestand zonder dependencies.
+  `scripts/blz_opt.c` is één C-bestand zonder dependencies.
 - Windows: gebruik WSL2 met Ubuntu voor deze build; paden en
   commando's hieronder zijn POSIX. Dat scheelt een hoop gedoe met
   compilers en hashing-tools.
@@ -308,7 +308,7 @@ De build doet daarom:
 4. Patches toepassen op de gedecomprimeerde bytes (zie PATCHES.md):
    fb verify, NAS verify, group A/B/C, en de code cave die de
    API-URL-buffers vult.
-5. Opnieuw comprimeren met optimal-parse BLZ (`blz_opt.c`) waarbij de
+5. Opnieuw comprimeren met optimal-parse BLZ (`scripts/blz_opt.c`) waarbij de
    on-gecomprimeerde prefix (minimaal `0x4000`, bij ons uiteindelijk
    `0xB644`) zo gekozen wordt dat de totale ARM9-grootte **exact**
    `0x1023E4` is. Exacte grootte is verplicht: crt0 wijst naar een vast
@@ -375,7 +375,7 @@ Foutafhandeling per melding:
   kopiëren vanaf SD en opnieuw hashen.
 - `ndspy ontbreekt` → `.venv/bin/pip install ndspy` en script met
   `.venv/bin/python` draaien.
-- Compiler-fout op `blz_opt.c` → gcc/clang ontbreekt of is te oud.
+- Compiler-fout op `scripts/blz_opt.c` → gcc/clang ontbreekt of is te oud.
   Test los: `gcc -O2 -o /tmp/blz_opt scripts/blz_opt.c && echo ok`.
 - `kon ARM9 niet exact op originele grootte krijgen` → hoort bij de
   allowlisted baseline niet te gebeuren. Meld het als bug met je

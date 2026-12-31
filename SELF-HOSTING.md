@@ -9,7 +9,7 @@ python3 scripts/setup.py              # venv + pinned PyPI versies
 python3 scripts/setup.py --from-github  # instagrapi vanaf GitHub
 ```
 
-`setup.py` haalt alleen publieke dependencies op (instagrapi, ndspy,
+`scripts/setup.py` haalt alleen publieke dependencies op (instagrapi, ndspy,
 capstone), geen Nintendo-bestanden en geen credentials. Geteste
 instagrapi-versie: **3.2.26**. GitHub-versie kan nieuwer zijn maar is
 niet de bewezen combinatie; bij problemen terug naar de pin.
@@ -25,6 +25,15 @@ DSi (gepatchte ROM/cheat, DNS -> jouw server)
      -> Instagram crosspost naar Facebook-profiel
      -> wacht 20s -> Instagram-post verwijderen
 ```
+
+Eerlijke scope: `server.py` in deze repo doet DNS, HTTP-capture,
+API-mocks, dummy-login-filter en approved inbox-extractie. De TLS-
+terminator voor NAS (SSL3/RC4) en fb `key.bin`/`cert.bin` uit de
+bewezen deployment zit nog niet in de repo (TODO); zonder die laag
+komt een echte DSi niet voorbij conntest/NAS. Configureer de dummy-
+login via `DSI_ALLOWED_EMAIL` + `DSI_ALLOWED_PASSWORD_SHA256`
+(alleen hash, zie `scripts/.env.example`); zonder config wordt elke
+login geweigerd.
 
 Server en backend kunnen op dezelfde machine staan (VPS, thuisserver,
 Raspberry Pi, oude thin client, telefoon via Termux) of gesplitst:

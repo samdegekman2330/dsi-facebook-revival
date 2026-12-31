@@ -1,9 +1,33 @@
+# Secrets and credentials
+.env
+private/
 certs/
-captures/
-__pycache__/
-*.pyc
-*.nds
-*.bin
 *.key
 *.pem
 *.session
+*session*.json
+allowed-login.json
+
+# Nintendo / console material - never commit
+*.nds
+*.app
+*.bin
+*.dat
+nand*
+otp*
+seeprom*
+
+# Captured / uploaded photos and logs
+captures/
+inbox/
+*.jpg
+*.jpeg
+*.png
+dns.log
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
