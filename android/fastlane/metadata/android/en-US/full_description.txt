@@ -1,0 +1,4 @@
+Runs the DSi Facebook revival server on a rooted spare Android phone.
+Foreground service, DNS/HTTP/HTTPS on 53/80/443, dummy-login filter,
+Instagram crosspost backend. Root (Magisk) required. LAN/hotspot only.
+No Google Play Services. MIT license.

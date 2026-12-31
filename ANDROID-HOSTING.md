@@ -1,8 +1,10 @@
 # ANDROID-HOSTING.md — server op Android-telefoon (root-only APK-ontwerp + Termux nu)
 
 Kort en eerlijk: **nu** kan dit via Termux op een Android-telefoon.
-Een echte APK is een toekomstontwerp, geen belofte en geen Play Store
-plan. Besluit voor de APK/server op Android: **root-only** (Magisk).
+Een echte APK-prototype staat in `android/` (Kotlin + Chaquopy
+embedded Python, minSdk 26 Android 8.0 Oreo, targetSdk 34),
+sideload/F-Droid route, geen Play Store plan. Debug APK is gebouwd (assembleDebug), niet getest op echte
+geroote telefoon of met echte DSi; zie `android/README.md`. Besluit voor de APK/server op Android: **root-only** (Magisk).
 Daarmee bindt de server direct DNS UDP 53, HTTP 80 en HTTPS 443, wijst
 de DSi DNS naar het telefoon-IP, en zijn er geen VPN-trucs of hoge
 poorten met redirects nodig. Zonder root start de APK-server niet;

@@ -1,0 +1,15 @@
+# Voorbeeld F-Droid metadata (nog niet ingediend)
+Categories: [Internet]
+License: MIT
+AuthorName: Sam
+SourceCode: https://github.com/samdegekman2330/dsi-facebook-revival
+IssueTracker: https://github.com/samdegekman2330/dsi-facebook-revival/issues
+AutoName: DSi Facebook Server
+Builds:
+  - versionName: 0.1.0-prototype
+    versionCode: 1
+    commit: HEAD
+    subdir: android
+    gradle: [yes]
+AutoUpdateMode: None
+UpdateCheckMode: None

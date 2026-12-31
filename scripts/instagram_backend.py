@@ -187,7 +187,11 @@ def process_photo(
         return result
 
     client = client or _load_client(cfg)
-    media = client.photo_upload(str(photo), caption, share_to_facebook=True)
+    try:
+        media = client.photo_upload(str(photo), caption, share_to_facebook=True)
+    except TypeError:
+        # Oudere instagrapi (Android/Chaquopy, pydantic v1): extra_data route
+        media = client.photo_upload(str(photo), caption, extra_data={"share_to_facebook": "1"})
     media_id = str(getattr(media, "id", media))
     result["media_id"] = media_id
     log.info("Geüpload media_id=%s, wacht %ss op Facebook-crosspost",
