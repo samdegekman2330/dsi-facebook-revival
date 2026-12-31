@@ -1,1 +1,9 @@
 certs/
+captures/
+__pycache__/
+*.pyc
+*.nds
+*.bin
+*.key
+*.pem
+*.session

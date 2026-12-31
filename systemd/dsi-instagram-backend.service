@@ -1,0 +1,20 @@
+[Unit]
+Description=DSi Instagram backend (inbox -> Instagram -> Facebook)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/dsi-facebook
+# Alleen aanzetten als je echt een thuis-IP proxy-tunnel hebt.
+#Environment=INSTA_PROXY=http://127.0.0.1:13128
+Environment=INSTA_SESSION_FILE=/opt/dsi-facebook/private/instagram-session.json
+ExecStart=/opt/dsi-facebook/.venv/bin/python /opt/dsi-facebook/scripts/instagram_backend.py --watch-dir /opt/dsi-facebook/inbox
+Restart=always
+RestartSec=5
+User=dsi-user
+Group=dsi-user
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

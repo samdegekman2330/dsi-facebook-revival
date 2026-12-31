@@ -8,8 +8,15 @@ your own machine instead of a dead service.
 
 ## Status
 
-Phase 1: protocol discovery. We log which hostnames the DSi asks for when
-the Facebook button is pressed, then implement those endpoints.
+Working end to end on a real DSi (30-31 December 2026): patched Camera
+copy on SD or cheat route, replacement NAS/Facebook server, login filter,
+photo inbox, and an optional backend that crossposts to a Facebook profile
+via Instagram. See `BUILD.md` for the full build instructions,
+`PATCHES.md` for the client patches, `SELF-HOSTING.md` and
+`ANDROID-HOSTING.md` for hosting, and `README-client.md` for the client
+routes. This repo contains only our own scripts and documentation: no
+Nintendo ROM, NAND, BIOS, certificate, key, session or dump. You supply
+your own dump; unknown hashes stop the patcher instead of guessing.
 
 ## Quick start (discovery)
 

@@ -1,0 +1,18 @@
+# User-service op THUISapparaat (thin client/Pi/PC), niet op VPS.
+# Installeren: ~/.config/systemd/user/home-proxy-tunnel.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now home-proxy-tunnel.service
+#   loginctl enable-linger "$USER"   # alleen als je wilt dat hij
+#                                    # zonder login/na reboot draait
+[Unit]
+Description=Reverse tunnel: VPS localhost proxy -> thuis proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -R 127.0.0.1:13128:127.0.0.1:3128 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 user@jouw-vps.example
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
