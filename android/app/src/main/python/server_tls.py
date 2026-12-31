@@ -163,7 +163,7 @@ def handle_conn(cfg, ctx, conn, addr):
             pass
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--bind", default=os.environ.get("DSI_TLS_BIND", "0.0.0.0"))
     ap.add_argument("--port", type=int,
@@ -176,7 +176,7 @@ def main():
     ap.add_argument("--inbox-dir", default=os.environ.get("DSI_INBOX_DIR", "inbox"))
     ap.add_argument("--capture-dir", default=os.environ.get("DSI_CAPTURE_DIR") or None,
                     help="off by default; captures can contain photos/credentials")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     cfg = Config(args)
     for label, path in (("cert", cfg.cert), ("key", cfg.key),
                         ("key.bin", cfg.key_bin), ("cert.bin", cfg.cert_bin)):

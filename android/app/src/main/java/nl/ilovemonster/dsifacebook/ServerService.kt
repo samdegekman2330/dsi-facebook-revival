@@ -27,7 +27,7 @@ class ServerService : Service() {
         if (!running) {
             running = true
             Thread {
-                if (!isRoot()) {
+                if (!rootSetup()) {
                     Log.e("DSiServer","Root vereist voor poorten 53/80/443; toestel niet geroot of Magisk gaf geen toestemming")
                     stopSelf(); return@Thread
                 }
@@ -37,10 +37,15 @@ class ServerService : Service() {
         }
         return START_STICKY
     }
-    private fun isRoot(): Boolean = try {
-        val p = Runtime.getRuntime().exec(arrayOf("su","-c","id"))
+    private fun rootSetup(): Boolean = try {
+        val cmd = "id; " +
+            "iptables -t nat -C PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 8053 2>/dev/null || iptables -t nat -A PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 8053; " +
+            "iptables -t nat -C PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080 2>/dev/null || iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080; " +
+            "iptables -t nat -C PREROUTING -p tcp --dport 443 -j REDIRECT --to-ports 8443 2>/dev/null || iptables -t nat -A PREROUTING -p tcp --dport 443 -j REDIRECT --to-ports 8443"
+        val p = Runtime.getRuntime().exec(arrayOf("su","-c",cmd))
         val out = BufferedReader(InputStreamReader(p.inputStream)).readText()
-        p.waitFor(); out.contains("uid=0")
-    } catch(_:Exception){ false }
+        val err = BufferedReader(InputStreamReader(p.errorStream)).readText()
+        p.waitFor(); Log.i("DSiServer","rootSetup out=$out err=$err"); out.contains("uid=0")
+    } catch(e:Exception){ Log.e("DSiServer","rootSetup fout",e); false }
     override fun onDestroy() { running=false; wakeLock?.release(); super.onDestroy() }
 }

@@ -173,7 +173,7 @@ def make_handler(capture_dir, on_photo=None, inbox_dir="inbox"):
         def log_message(self, *args): pass
     return Handler
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--bind", default="0.0.0.0")
     ap.add_argument("--dns-port", type=int, default=53)
@@ -184,10 +184,14 @@ if __name__ == "__main__":
     ap.add_argument("--inbox-dir", default="inbox")
     ap.add_argument("--dns-only", action="store_true")
     ap.add_argument("--on-photo", help="command run with captured photo path as argument")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     threading.Thread(target=run_dns, args=(a.bind, a.dns_port, a.answer_ip, a.log), daemon=True).start()
     if a.dns_only:
         threading.Event().wait()
     else:
         print(f"HTTP capture on {a.bind}:{a.http_port}", flush=True)
         ThreadingHTTPServer((a.bind, a.http_port), make_handler(a.capture_dir, a.on_photo, a.inbox_dir)).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -31,3 +31,19 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Android build artifacts / signing
+*.apk
+*.aab
+*.keystore
+*.jks
+android/rust-cross/dist/*.whl
+android/rust-cross/tools/
+android/rust-cross/target/
+android/rust-cross/downloads/
+android/rust-cross/src/
+android/rust-cross/src-pillow-crypto/
+android/rust-cross/src-curl/
+android/app/build/
+android/build/
+android/.gradle/

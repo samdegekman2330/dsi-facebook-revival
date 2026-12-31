@@ -12,9 +12,11 @@ android {
         // foreground service + notification channels stabiel.
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '0.1.0-prototype'
-        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+        versionCode 4
+        versionName '0.2.2-prototype'
+        // Test-APK: alleen armeabi-v7a (Moto G3). De cross-gebouwde
+        // instagrapi-3 wheels bestaan alleen voor deze ABI.
+        ndk { abiFilters 'armeabi-v7a' }
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -25,15 +27,30 @@ chaquopy {
     defaultConfig {
         version = "3.11"
         buildPython = [System.getenv("CHAQUOPY_BUILD_PYTHON") ?: "python3"]
+        // Cryptodome laadt native modules via ctypes vanaf filesystem
+        // (__file__-pad), niet via Python import. Zonder extractie
+        // zitten de .so alleen in requirements-common.imy en faalt
+        // Cryptodome.Hash._SHA256 met "Not found _SHA256.so".
+        // PIL/curl_cffi/pydantic_core/cffi/cryptography voor de
+        // zekerheid ook, mochten ze filesystem-paden gebruiken.
+        extractPackages "Cryptodome", "PIL", "curl_cffi", "pydantic_core", "cffi", "cryptography"
         pip {
+            // Lokale cross-gebouwde cp311/armeabi-v7a wheels:
+            // pydantic-core (Rust), Pillow 13, pycryptodomex 3.24.2,
+            // cffi 2.1.1, curl_cffi 0.18.0. Daarmee kan instagrapi 3.x
+            // draaien; Chaquopy/PyPI hebben deze niet voor armeabi-v7a.
+            options "--find-links", "${rootProject.projectDir}/rust-cross/dist"
             install "cryptography"
-            // Android: instagrapi 3.x eist pydantic-core (Rust, geen
-            // Chaquopy Android wheel). 1.16.30 gebruikt pydantic v1 en
-            // ondersteunt share_to_facebook via extra_data.
-            install "requests"
+            install "requests>=2.34.2,<3"
+            install "certifi>=2026.10.19"
             install "PySocks"
-            install "pycryptodomex"
-            install "instagrapi==1.16.30"
+            install "cffi==2.1.1"
+            install "curl_cffi==0.18.0"
+            install "Pillow==13.0.0"
+            install "pycryptodomex==3.24.2"
+            install "pydantic-core==2.41.5"
+            install "pydantic==2.12.5"
+            install "instagrapi==3.2.26"
         }
     }
 }

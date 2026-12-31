@@ -14,9 +14,11 @@ object PythonBridge {
             ctx.filesDir.absolutePath,
             prefs.getString("email","") ?: "",
             prefs.getString("pass_hash","") ?: "",
-            prefs.getString("caption","📷 Nintendo DSi") ?: "📷 Nintendo DSi")
+            prefs.getString("caption","📷 Nintendo DSi") ?: "📷 Nintendo DSi",
+            ctx.applicationInfo.sourceDir)
     }
     fun makeSession(ctx: Context, user: String, pass: String): String =
         py(ctx).getModule("android_main").callAttr("make_session",
-            ctx.filesDir.absolutePath, user, pass).toString()
+            ctx.filesDir.absolutePath, user, pass,
+            ctx.applicationInfo.sourceDir).toString()
 }

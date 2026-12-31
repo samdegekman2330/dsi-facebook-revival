@@ -47,9 +47,10 @@ Read in this order; do not skip the safety parts.
    instagrapi login gets HTTP 429 (home-IP reverse tunnel and other
    options, with commands).
 3. **[ANDROID-HOSTING.md](ANDROID-HOSTING.md)** — optional: host on an
-   Android phone. Termux route, plus a root-only APK design
-   (foreground service, runs in background). APK is a design, not a
-   release.
+   Android phone. Termux route, plus a root-only APK prototype
+   (foreground service, runs in background). Full chain proven
+   2026-12-31 on a rooted Moto G3 (armeabi-v7a test APK, sideload;
+   F-Droid later). Not a Play Store release.
 4. **[PATCHES.md](PATCHES.md)** — every client patch offset and why.
    **[README-client.md](README-client.md)** — client routes summary.
    **[SETUP.md](SETUP.md)** — short server setup.

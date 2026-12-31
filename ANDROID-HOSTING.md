@@ -1,14 +1,23 @@
-# ANDROID-HOSTING.md — server op Android-telefoon (root-only APK-ontwerp + Termux nu)
+# ANDROID-HOSTING.md — server op Android-telefoon (root-only APK + Termux)
 
-Kort en eerlijk: **nu** kan dit via Termux op een Android-telefoon.
-Een echte APK-prototype staat in `android/` (Kotlin + Chaquopy
-embedded Python, minSdk 26 Android 8.0 Oreo, targetSdk 34),
-sideload/F-Droid route, geen Play Store plan. Debug APK is gebouwd (assembleDebug), niet getest op echte
-geroote telefoon of met echte DSi; zie `android/README.md`. Besluit voor de APK/server op Android: **root-only** (Magisk).
-Daarmee bindt de server direct DNS UDP 53, HTTP 80 en HTTPS 443, wijst
-de DSi DNS naar het telefoon-IP, en zijn er geen VPN-trucs of hoge
-poorten met redirects nodig. Zonder root start de APK-server niet;
-hij weigert met een duidelijke melding in plaats van half te werken.
+Kort en eerlijk: de APK-route **werkt** — volledige keten bewezen
+2026-12-31 op een Moto G3 (osprey, Android 12/crDroid, Magisk root):
+Instagram session op het toestel aangemaakt (instagrapi 3.2.26 via
+cross-gebouwde wheels, zie `android/rust-cross/`), DSi-upload met
+approved dummy login, backend upload + Facebook-crosspost,
+Instagram-post daarna verwijderd, foto in `done/`. APK 0.2.2 in
+`android/` (Kotlin + Chaquopy embedded Python, minSdk 26 Android
+8.0 Oreo, targetSdk 34), sideload-route, F-Droid later, geen Play
+Store plan. Eerlijke limieten: alleen `armeabi-v7a` test-APK (geen
+arm64/x86_64 wheels), root vereist, scherm-uit 30-minuten
+achtergrondtest nog niet gedaan, server stoppen vereist nog
+force-stop van de app. Besluit voor de APK/server op Android:
+**root-only** (Magisk). Het app-proces bindt hoge poorten
+8053/8080/8443; root zet iptables NAT-redirects 53->8053,
+80->8080, 443->8443. DSi DNS wijst naar het telefoon-IP. Zonder
+root start de APK-server niet; hij weigert met een duidelijke
+melding in plaats van half te werken. Termux-route hieronder blijft
+als alternatief.
 
 Dependencies ophalen in Termux-route:
 
@@ -18,8 +27,9 @@ python3 scripts/setup.py --skip-venv
 python3 scripts/setup.py --skip-venv --from-github
 ```
 
-APK-route bakt dependencies bij build in (zie ontwerp hieronder);
-runtime downloaden van code in een APK is bewust niet het plan.
+APK-route bakt dependencies bij build in (cross-wheels in
+`android/rust-cross/dist/`, zelf bouwen); runtime downloaden van
+code in een APK is bewust niet het plan.
 
 ## Waarom een telefoon aantrekkelijk is
 
@@ -167,28 +177,30 @@ NAS en fb apart in serverlogs, en verwacht breekbaarheid.
 - Stoppen: Ctrl-C in Termux, wake lock loslaten (`termux-wake-unlock`),
   controleren dat poorten vrij zijn voordat je opnieuw start.
 
-## APK-toekomstontwerp (niet gebouwd)
+## APK-ontwerp (gebouwd als prototype 0.2.2)
 
-Doel: sideload APK op geroote spare telefoon, één tik server aan,
-notificatie met stop-knop, DSi DNS naar telefoon-IP, klaar. Geen Play
+Sideload APK op geroote spare telefoon, één tik server aan,
+notificatie met stop-knop, DSi DNS naar telefoon-IP. Geen Play
 Store belofte: root-eis, private API gebruik en server-listeners maken
-Play Store onwaarschijnlijk; sideload is de eerlijke route.
+Play Store onwaarschijnlijk; sideload is de eerlijke route, F-Droid
+later zodra wheel-builds reproduceerbaar zijn.
 
 Ontwerpkeuzes:
 
 - **Root-only:** bij start root check via Magisk (`su` aanroepen,
   uid 0 verifiëren). Geen root of geweigerd = duidelijke melding en
   niet starten. Geen VPN-service truc, geen hoge poorten.
-- **Listeners direct:** DNS UDP 53, HTTP 80, HTTPS 443 binden als root
-  of via root-helper proces. Firewall-regels alleen LAN/hotspot
-  interface, stop-knop verwijdert regels en sluit listeners.
-- **Python meenemen:** Chaquopy/embedded Python in APK, of Kotlin-port
-  van server/backend. Serverlogica inclusief NAS SSL3/RC4 pure-Python
-  implementatie moet mee; dat is geen standaard Android TLS, dus
-  testen op echte DSi blijft verplicht. instagrapi dependencies
-  (pydantic, pillow, pycryptodomex, enz.) zijn het grootste risico:
-  wheels voor Android/ARM, native code, grootte en breekbaarheid bij
-  updates. Dependencies bij build inbakken met pinned versies, geen
+- **Listeners:** app bindt 8053/8080/8443, root iptables-redirects
+  53/80/443 daarheen (app-proces is zelf niet root). Firewall alleen
+  LAN/hotspot; stop-knop sluit listeners nog niet volledig, force-stop
+  van de app is voorlopig nodig.
+- **Python meegenomen:** Chaquopy embedded Python 3.11 in APK,
+  inclusief NAS SSL3/RC4 pure-Python en handmatig gebouwde
+  SHA1WithRSA-certificaten (Chaquopy cryptography weigert SHA1
+  x509-signing; DSi eist SHA1-ketens). instagrapi 3.2.26 native deps
+  zijn cross-gebouwd voor armeabi-v7a (`android/rust-cross/`);
+  Cryptodome ctypes-libs worden bij start naar filesystem
+  geëxtraheerd. Dependencies pinned bij build ingebakken, geen
   runtime download van code.
 - **Backend in APK:** inbox-watch, approved sidecar check,
   `photo_upload(share_to_facebook=True)`, wachttijd, delete. Session
@@ -233,5 +245,6 @@ Prototype-stappenplan:
 8. Sideload APK met pinned dependencies, hashes publiceren, geen
    Nintendo-bestanden in APK, gebruiker bouwt ROM zelf via BUILD.md.
 
-Tot die APK er is: Termux root-variant is de telefoon-route. Alles
-daarboven is ontwerp, geen downloadlink.
+Status: prototype werkt op Moto G3 (zie intro). Nog te doen:
+scherm-uit 30-min test, nette server-stop, arm64-wheels, F-Droid
+indiening met reproduceerbare builds.

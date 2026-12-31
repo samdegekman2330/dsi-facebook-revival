@@ -8,7 +8,9 @@ Play Services, geen proprietary SDKs.
   Chaquopy Python haalbaar.
 - Foreground service met notificatie start/stop, wake lock, batterij
   whitelist knop. Zonder root weigert de server te starten.
-- Bindt DNS 53 / HTTP 80 / HTTPS 443. Alleen LAN/hotspot, nooit open
+- Bindt hoge poorten 8053/8080/8443; root (Magisk su) zet iptables
+  NAT-redirects 53->8053, 80->8080, 443->8443, omdat het app-proces
+  zelf geen lage poorten mag binden. Alleen LAN/hotspot, nooit open
   internet. DSi DNS naar telefoon LAN IP (app toont IP).
 - Dummy login: alleen SHA-256 hash opgeslagen. Instagram wachtwoord
   wordt niet opgeslagen of gelogd; session in private app storage.
@@ -17,13 +19,18 @@ Play Services, geen proprietary SDKs.
 
 ## Bouwen
 
-Vereist JDK 17 + Android SDK platform 34 + build-tools 34.
+Vereist JDK 17 + Android SDK platform 34 + build-tools 34, plus de
+cross-gebouwde instagrapi-3 wheels in `rust-cross/dist/` (zie
+`rust-cross/README.md`; wheels zijn build artifacts, niet in git).
 
 ```sh
 cd android
 CHAQUOPY_BUILD_PYTHON=/pad/naar/python3.11 gradle assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Alleen `armeabi-v7a`: de cross-wheels (pydantic-core, Pillow 13,
+pycryptodomex, curl_cffi, cffi) bestaan alleen voor die ABI.
 
 Python servercode in `app/src/main/python/` is kopie van repo-root
 serverbestanden; synchroniseer met `scripts/sync_android_python.sh`
@@ -37,8 +44,12 @@ packages bij build, geen runtime downloads in app.
 
 ## Prototype status
 
-Debug APK gebouwd met Gradle assembleDebug (JDK17, SDK34, Chaquopy
-Python 3.11, instagrapi 1.16.30 omdat 3.x pydantic-core geen Android
-wheel heeft; share_to_facebook via extra_data fallback). Niet getest
-op echte geroote telefoon of met echte DSi. F-Droid metadata staat
-klaar, nog niet ingediend.
+APK 0.2.2 (versionCode 4) met instagrapi 3.2.26 via cross-gebouwde
+wheels. Volledige keten bewezen 2026-12-31 op Moto G3 (osprey,
+Android 12/crDroid, Magisk root): Instagram session op toestel
+aangemaakt, DSi-upload met approved dummy login, backend upload +
+Facebook-crosspost, Instagram-post verwijderd, foto in done.
+Eerlijke limieten: alleen armeabi-v7a test-APK, root vereist,
+sideload (F-Droid later, nog niet ingediend), scherm-uit 30 min
+achtergrondtest nog niet gedaan, server stoppen vereist nog
+force-stop van de app.

@@ -1,4 +1,23 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+pluginManagement {
+    repositories {
+        // Optional pre-downloaded local repo (e.g. build VM without Java network access).
+        // When set, it replaces remote repos so resolution is fully offline/local.
+        if (System.getenv('LOCAL_MAVEN')) {
+            maven { url = uri(System.getenv('LOCAL_MAVEN')) }
+        } else {
+            google(); mavenCentral(); gradlePluginPortal()
+        }
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        if (System.getenv('LOCAL_MAVEN')) {
+            maven { url = uri(System.getenv('LOCAL_MAVEN')) }
+        } else {
+            google(); mavenCentral()
+        }
+    }
+}
 rootProject.name = "DSiFacebookRevival"
 include ':app'
