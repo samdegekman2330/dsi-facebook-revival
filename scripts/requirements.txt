@@ -1,3 +1,4 @@
 instagrapi==3.2.26
 ndspy>=4.0
 capstone>=5.0
+cryptography>=42

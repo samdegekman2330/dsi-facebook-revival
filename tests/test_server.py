@@ -33,8 +33,14 @@ def test_mock_photos_upload():
     assert label == "photos.upload" and b"<pid>" in payload
 
 def test_mock_nas_auth():
-    ctype, payload, label = mock_response("/ac", b"action=login&userid=dummy")
-    assert label == "nas-auth" and payload.startswith(b"returncd=001")
+    # DWC form: base64 values with '*' padding, NUL-terminated.
+    import base64
+    dwc = lambda v: base64.b64encode(v.encode()).decode().replace("=", "*")
+    body = f"action={dwc('login')}&userid={dwc('12345')}".encode()
+    ctype, payload, label = mock_response("/ac", body)
+    assert label == "nas-login" and payload.endswith(b"\x00")
+    fields = dict(x.split("=", 1) for x in payload[:-1].decode().split("&"))
+    assert base64.b64decode(fields["returncd"].replace("*", "=")) == b"001"
 
 def test_mock_unknown_is_generic_ok():
     ctype, payload, label = mock_response("/whatever", b"method=facebook.users.getInfo")

@@ -121,7 +121,8 @@ Server/backend als root starten via `tsu`/`sudo` in Termux, zodat
 poorten 53/80/443 direct binden:
 
 ```sh
-sudo python3 server.py        # DNS 53 + HTTP 80; TLS/NAS-terminator nog TODO, zie README
+sudo python3 server.py --answer-ip <telefoon-IP>   # DNS 53 + HTTP 80
+sudo python3 server_tls.py --bind <telefoon-IP> --port 443  # NAS + fb TLS
 python3 scripts/instagram_backend.py --watch-dir inbox
 ```
 

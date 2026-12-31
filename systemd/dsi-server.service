@@ -1,0 +1,20 @@
+[Unit]
+Description=DSi revival server DNS/HTTP (server.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/dsi-facebook
+# Dummy login: email + SHA-256 hash only, never a real password.
+# Prefer an EnvironmentFile with mode 600 over values in this unit.
+EnvironmentFile=/opt/dsi-facebook/private/server.env
+# Replace <server-ip> with the address the DSi can reach.
+ExecStart=/opt/dsi-facebook/.venv/bin/python /opt/dsi-facebook/server.py --answer-ip <server-ip>
+Restart=always
+RestartSec=5
+# Ports 53/80: run as root, or grant CAP_NET_BIND_SERVICE instead.
+User=root
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

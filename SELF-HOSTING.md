@@ -10,7 +10,7 @@ python3 scripts/setup.py --from-github  # instagrapi vanaf GitHub
 ```
 
 `scripts/setup.py` haalt alleen publieke dependencies op (instagrapi, ndspy,
-capstone), geen Nintendo-bestanden en geen credentials. Geteste
+capstone, cryptography), geen Nintendo-bestanden en geen credentials. Geteste
 instagrapi-versie: **3.2.26**. GitHub-versie kan nieuwer zijn maar is
 niet de bewezen combinatie; bij problemen terug naar de pin.
 
@@ -26,11 +26,12 @@ DSi (gepatchte ROM/cheat, DNS -> jouw server)
      -> wacht 20s -> Instagram-post verwijderen
 ```
 
-Eerlijke scope: `server.py` in deze repo doet DNS, HTTP-capture,
-API-mocks, dummy-login-filter en approved inbox-extractie. De TLS-
-terminator voor NAS (SSL3/RC4) en fb `key.bin`/`cert.bin` uit de
-bewezen deployment zit nog niet in de repo (TODO); zonder die laag
-komt een echte DSi niet voorbij conntest/NAS. Configureer de dummy-
+Server-entrypoints: `server.py` (DNS 53 + HTTP 80) en
+`server_tls.py` (NAS SSL3/RC4 + fb HTTPS op 443, `key.bin`/`cert.bin`),
+samen end-to-end; mocks gedeeld in `server_mocks.py`, SSL3-terminator
+in `ssl3_rc4.py`. Eigen cert/key/containers maak je met `make-cert.py`
++ `scripts/make_containers.py` (of `--self-signed`, andere
+container-groottes dan bewezen 519/565 B, ongetest). Configureer de dummy-
 login via `DSI_ALLOWED_EMAIL` + `DSI_ALLOWED_PASSWORD_SHA256`
 (alleen hash, zie `scripts/.env.example`); zonder config wordt elke
 login geweigerd.
@@ -88,11 +89,11 @@ Poorten (serverkant, afhankelijk van je server-implementatie):
   beperkt; een open resolver voor het hele internet is vragen om
   misbruik als DNS-amplificatiebron — firewall dit).
 - TCP 80 voor conntest/HTTP-capture indien je server dat gebruikt.
-- TCP 443 of een alternatieve TLS-poort met redirect/iptables voor
-  NAS/fb HTTPS. De DSi praat tegen standaard HTTPS; als je server op
-  een hoge poort draait (bijv. 18443), moet je verkeer daarnaartoe
-  sturen met firewall-regels op de server of router. Documenteer je
-  eigen keuze in je server-config; zet geen echte IP's in git.
+- TCP 443 voor NAS/fb HTTPS (`server_tls.py --bind <ip> --port 443`).
+  Eerste bytes beslissen: SSL3 ClientHello = NAS via pure-Python RC4,
+  anders OpenSSL AES256-SHA voor fb. Als 443 bezet is: hoge poort
+  (bijv. `--port 18443`) plus firewall-redirect 443 -> 18443; de DSi
+  belt altijd 443. Zet geen echte IP's in git.
 - SSH alleen voor jezelf, bij voorkeur key-only, geen wachtwoord-login
   open naar internet.
 

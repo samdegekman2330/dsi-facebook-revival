@@ -11,6 +11,7 @@ Haalt alleen publieke Python-dependencies op:
   - instagrapi (Instagram private API wrapper, backend)
   - ndspy      (DS ROM decompressie-verificatie, patcher)
   - capstone   (disassembly, alleen voor onderzoek/debug)
+  - cryptography (RSA-decrypt in NAS SSL3/RC4 terminator)
 
 Geen Nintendo-bestanden, geen credentials, geen session. Die maak je
 zelf, lokaal, met je eigen dump en eigen login. Stdlib only, zodat dit
@@ -31,6 +32,7 @@ PINNED = [
     "instagrapi==3.2.26",
     "ndspy>=4.0",
     "capstone>=5.0",
+    "cryptography>=42",  # NAS SSL3/RC4 RSA decrypt (ssl3_rc4.py)
 ]
 INSTAGRAPI_GITHUB = "git+https://github.com/subzeroid/instagrapi.git"
 MIN_PYTHON = (3, 10)

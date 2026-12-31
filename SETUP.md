@@ -24,33 +24,48 @@ export DSI_ALLOWED_PASSWORD_SHA256="<hash from above>"
 Without this config every login is rejected and no photo reaches
 the inbox. See `scripts/.env.example`.
 
-## 2. Run the server
+## 2. Make your own TLS material
+
+No certificates/keys ship in this repo. Proven route: sign a leaf
+with your own Wii client cert, then build the containers:
+
+```sh
+python3 make-cert.py /path/to/your/nwc.crt /path/to/your/nwc.key
+python3 scripts/make_containers.py --key-cert /path/to/your/nwc.crt \
+    --cert certs/server.crt --out-dir certs
+```
+
+Or self-signed (patched Camera does not verify; stock still fails
+369014; container sizes then differ from the proven 519/565 B and
+are untested):
+
+```sh
+python3 scripts/make_containers.py --self-signed --out-dir certs
+```
+
+## 3. Run the server (two processes)
 
 ```sh
 git clone https://github.com/samdegekman2330/dsi-facebook-revival
 cd dsi-facebook-revival
-python3 server.py --answer-ip <IP-OF-THIS-COMPUTER>
+python3 scripts/setup.py
+python3 server.py --answer-ip <IP-OF-THIS-COMPUTER>        # DNS 53 + HTTP 80
+python3 server_tls.py --bind <IP-OF-THIS-COMPUTER> --port 443  # NAS + fb TLS
 ```
 
 `<IP-OF-THIS-COMPUTER>` is the address the DSi can reach this machine
-at. DNS port 53 and HTTP port 80 need root/sudo or firewall redirects
-to high ports (`--dns-port`, `--http-port`).
+at. Ports 53/80/443 need root/sudo or firewall redirects to high
+ports (`--dns-port`, `--http-port`, `--port`; the DSi always dials
+443, so a high TLS port needs a 443 redirect). There is no public
+server to point your DSi at; self-hosting is the route.
 
-Honest scope: `server.py` does DNS, HTTP capture, API mocks, the
-dummy-login filter and approved inbox extraction
-(`inbox/*.jpg` + `*.approved.json`). The NAS SSL3/RC4 + fb TLS
-terminator (`key.bin`/`cert.bin`) from the proven deployment is not
-in this repo yet, so a real DSi cannot complete the upload against
-`server.py` alone today. There is no public server to point your
-DSi at; self-hosting is the route.
-
-## 3. Point the DSi at it
+## 4. Point the DSi at it
 
 DSi: System Settings -> Internet -> Connection Settings ->
 Advanced Setup -> your wifi. DNS manual, enter the server IP.
 Save, run the connection test (conntest must pass).
 
-## 4. Upload a photo
+## 5. Upload a photo
 
 Patched Camera -> pick a test photo -> blue Facebook button ->
 enter the dummy email/password from step 1. Wrong login returns

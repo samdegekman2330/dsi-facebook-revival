@@ -110,13 +110,15 @@ dependencies, never Nintendo files or credentials.
 - **instagrapi is unofficial and fragile:** 429 rate limits,
   challenges, account restrictions are possible, especially from
   datacenter IPs. Post occasionally, do not hammer login retries.
-- **`server.py` in this repo** covers DNS, HTTP capture, API mocks,
-  the dummy-login filter and approved inbox extraction. The TLS
-  terminator for NAS (SSL3/RC4) and fb `key.bin`/`cert.bin` used in
-  the proven deployment is **not in this repo yet** (TODO); without
-  it a real DSi stops after conntest/NAS. `make-cert.py` (signing
-  with your own Wii client cert) is kept for research; it does not
-  make a stock DSi accept the server.
+- **Server entrypoints:** `server.py` (DNS 53 + HTTP 80, mocks,
+  dummy-login filter, approved inbox) plus `server_tls.py`
+  (NAS SSL3/RC4 + fb HTTPS on 443, `key.bin`/`cert.bin`, same login
+  filter/inbox). Together they are the end-to-end server; mocks are
+  shared in `server_mocks.py`, the SSL3 terminator is `ssl3_rc4.py`.
+  You supply your own cert/key/containers (`make-cert.py` +
+  `scripts/make_containers.py`, or `--self-signed`); none are
+  shipped. Container sizes from the proven deployment are
+  key.bin 519 B / cert.bin 565 B; other sizes are untested.
 
 ## Troubleshooting
 

@@ -12,33 +12,15 @@ via DSI_ALLOWED_EMAIL / DSI_ALLOWED_PASSWORD_SHA256 (see
 scripts/.env.example). Without that config every login is rejected
 and nothing reaches the inbox.
 
-NOTE: the TLS terminator for NAS (SSL3/RC4) and fb key.bin/cert.bin
-used in the proven deployment is not in this repo yet; server.py
-covers DNS, HTTP capture, API mocks, login filter and inbox.
+Run server_tls.py next to this for the NAS (SSL3/RC4) + fb HTTPS
+terminator on port 443; together they are the end-to-end server.
+API/NAS mocks live in server_mocks.py, shared by both.
 """
 import argparse, hashlib, json, os, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
-SENSITIVE = ("pass", "password", "token", "secret", "session", "auth", "email")
-
-def redact(text):
-    if "=" not in text:
-        return text
-    out = []
-    for key, value in parse_qsl(text, keep_blank_values=True):
-        if any(s in key.lower() for s in SENSITIVE):
-            value = "[redacted]"
-        out.append(f"{key}={value}")
-    return "&".join(out) if out else text
-
-DUMMY_TOKEN = "dummy-token-not-a-real-credential"
-DUMMY_SESSION = "dummy-session-not-a-real-credential"
-
-def _xml(tag, inner):
-    return (f'<?xml version="1.0" encoding="UTF-8"?>'
-            f'<{tag} xmlns="http://api.facebook.com/1.0/">{inner}</{tag}>').encode()
-
+from server_mocks import SENSITIVE, _xml, mock_response, redact
 
 _approved_until = 0.0
 
@@ -99,50 +81,6 @@ def maybe_inbox(body, inbox_dir):
         json.dump({"approved": True, "ts": int(time.time())}, f)
     os.chmod(sidecar, 0o600)
     return path
-
-def mock_response(path, body):
-    """Dummy-safe mock for the step after key.bin/cert.bin.
-
-    Returns (content_type, payload, label). These responses exist so a
-    client breakthrough is captured in one test: every request is logged
-    (credentials redacted) and answered with a plausible old-Facebook-REST
-    or Nintendo NAS shape. Nothing here talks to Facebook or Nintendo,
-    and the tokens are obviously fake. Exact shapes the DSi parser wants
-    are unproven until a real (dummy-login) request is seen.
-    """
-    method, params = _method(body)
-    low_path = path.lower()
-    if "createtoken" in method:
-        return "text/xml", _xml(
-            "auth_createToken_response",
-            f"<token>{DUMMY_TOKEN}</token>"), "auth.createToken"
-    if "auth.login" in method or method.endswith(".login"):
-        return "text/xml", _xml(
-            "auth_login_response",
-            f"<session_key>{DUMMY_SESSION}</session_key>"
-            f"<uid>100000000000001</uid><expires>0</expires>"
-            f"<secret>dummy-secret</secret>"), "auth.Login"
-    if "grantextendedpermission" in method:
-        return "text/xml", _xml("auth_grantExtendedPermission_response",
-                                "<ok>1</ok>"), "auth.grantExtendedPermission"
-    if "fql.query" in method:
-        return "text/xml", _xml("fql_query_response", ""), "fql.query"
-    if "photos.createalbum" in method:
-        return "text/xml", _xml("photos_createAlbum_response",
-                                "<aid>100000000000003</aid>"), "photos.createAlbum"
-    if "photos.upload" in method or "photos_upload" in low_path:
-        return "text/xml", _xml(
-            "photos_upload_response",
-            "<pid>100000000000002</pid><aid>100000000000003</aid>"
-            "<owner>100000000000001</owner>"
-            "<src>https://example.invalid/dummy-photo.jpg</src>"
-            "<caption>dummy</caption>"), "photos.upload"
-    if "nas" in low_path or low_path.rstrip("/").endswith("/ac"):
-        # Nintendo NAS-style key=value answer, success code, dummy token.
-        payload = (f"returncd=001&token={DUMMY_TOKEN}"
-                   f"&servicetoken={DUMMY_SESSION}").encode()
-        return "text/plain", payload, "nas-auth"
-    return "text/xml", _xml("response", "<ok>1</ok>"), method or "generic"
 
 def parse_qname(data, offset=12):
     labels = []

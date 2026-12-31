@@ -1,0 +1,21 @@
+[Unit]
+Description=DSi revival NAS/fb TLS terminator (server_tls.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/dsi-facebook
+# Dummy login: email + SHA-256 hash only, never a real password.
+# Prefer an EnvironmentFile with mode 600 over values in this unit.
+EnvironmentFile=/opt/dsi-facebook/private/server.env
+# Replace <server-ip>; DSi dials 443. Cert/key/containers are your
+# own (make-cert.py + scripts/make_containers.py), never committed.
+ExecStart=/opt/dsi-facebook/.venv/bin/python /opt/dsi-facebook/server_tls.py --bind <server-ip> --port 443 --cert /opt/dsi-facebook/certs/server.chain.crt --key /opt/dsi-facebook/certs/server.key --key-bin /opt/dsi-facebook/certs/key.bin --cert-bin /opt/dsi-facebook/certs/cert.bin --inbox-dir /opt/dsi-facebook/inbox
+Restart=always
+RestartSec=5
+# Port 443: run as root, or grant CAP_NET_BIND_SERVICE instead.
+User=root
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
