@@ -149,6 +149,11 @@ dependencies, never Nintendo files or credentials.
 
 ## Credits and license
 
+Made by Sam, with Sam's Muse (server, protocol, DNS/TLS) and
+Sma's Muse (client patches, ROM/cheat builder, Instagram backend,
+documentation). Sam steered, tested on real hardware, and chose the
+Instagram crosspost route.
+
 Built on: instagrapi, melonDS, TWiLight Menu++ / nds-bootstrap,
 GodMode9i, Memory Pit, Flipnote Lenny. Thanks to those projects;
 this repo ships none of their binaries.
